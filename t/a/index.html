@@ -26,12 +26,22 @@
     #time { min-width: 3.5rem; text-align: right; font-variant-numeric: tabular-nums; }
     ol { padding-left: 1.6rem; margin: .3rem 0; }
     .hint { color: #c4d8ca; }
+    .site-links { display: flex; flex-wrap: wrap; gap: .4rem; margin: .35rem 0 .7rem; }
+    .site-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .75rem;
+      background: #2f5140; color: inherit; border: 1px solid #789784; border-radius: .4rem;
+      text-decoration: none; }
+    .site-links a:focus-visible { outline: 2px solid #c3f4d3; outline-offset: 2px; }
   </style>
 </head>
 <body>
 <main>
   <h1>차량 음원 형식 시험</h1>
   <p class="hint">주차 상태에서 소리 또는 무음을 누른 뒤 차량 미니플레이어와 핸들 버튼을 확인하세요.</p>
+  <nav class="site-links" aria-label="비교용 공개 사이트">
+    <a href="https://jsm-radio.com/">JSM Radio</a>
+    <a href="https://teslastreams.com/car">TeslaStreams</a>
+    <a href="https://vvid.tv/en/home">vvid</a>
+  </nav>
   <section class="status-row" aria-label="재생 상태">
     <p id="status" role="status">재생 대기</p>
     <span id="time" aria-label="재생 위치">0초</span>
