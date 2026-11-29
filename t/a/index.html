@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>차량 음원 형식 시험</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; background: #17241d; color: #eff8f1; font: 1.05rem/1.45 system-ui, sans-serif; }
+    main { max-width: 47rem; margin: auto; padding: 1rem; }
+    h1 { font-size: 1.55rem; margin: 0 0 .35rem; }
+    h2 { font-size: 1rem; margin: .85rem 0 .4rem; }
+    p { margin: .25rem 0 .65rem; }
+    button { min-height: 44px; padding: .45rem .8rem; font: inherit; color: inherit;
+      background: #2f5140; border: 1px solid #789784; border-radius: .4rem; }
+    button:disabled { opacity: .48; cursor: default; }
+    .check { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; }
+    .check input { width: 1.2rem; height: 1.2rem; accent-color: #a0e5b7; }
+    button[aria-pressed="true"] { color: #102217; background: #a0e5b7; }
+    button:focus-visible { outline: 2px solid #c3f4d3; outline-offset: 2px; }
+    .format { display: grid; grid-template-columns: minmax(0, 1fr) 5rem 5rem; gap: .45rem;
+      align-items: center; padding: .25rem 0; border-bottom: 1px solid #365246; }
+    .status-row { display: flex; align-items: center; gap: .65rem; margin: .35rem 0; }
+    #status { flex: 1; font-weight: 650; margin: 0; }
+    #time { min-width: 3.5rem; text-align: right; font-variant-numeric: tabular-nums; }
+    ol { padding-left: 1.6rem; margin: .3rem 0; }
+    .hint { color: #c4d8ca; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>차량 음원 형식 시험</h1>
+  <p class="hint">주차 상태에서 소리 또는 무음을 누른 뒤 차량 미니플레이어와 핸들 버튼을 확인하세요.</p>
+  <section class="status-row" aria-label="재생 상태">
+    <p id="status" role="status">재생 대기</p>
+    <span id="time" aria-label="재생 위치">0초</span>
+    <button id="stop" type="button">정지</button>
+  </section>
+  <label class="check"><input id="no-silence" type="checkbox">무음 없이 시험</label>
+  <div id="formats" aria-label="음원 선택"></div>
+  <h2>받은 기기 신호</h2>
+  <ol id="commands" aria-live="polite"><li>아직 받은 신호 없음</li></ol>
+  <p id="support" class="hint"></p>
+  <audio id="sample" preload="none" playsinline loop></audio>
+</main>
+<script>
+  const audio = document.getElementById('sample');
+  const stateText = document.getElementById('status');
+  const timeText = document.getElementById('time');
+  const supportText = document.getElementById('support');
+  const commandList = document.getElementById('commands');
+  const formatsRoot = document.getElementById('formats');
+  const session = navigator.mediaSession;
+  const noSilence = document.getElementById('no-silence');
+  const noSilenceKey = 'jadu-vehicle-audio-trial-no-silence';
+
+  const formats = [
+    { key: 'mp3', name: 'MP3', extension: 'mp3' },
+    { key: 'aac', name: 'AAC · M4A', extension: 'm4a' },
+    { key: 'wav', name: 'PCM · WAV', extension: 'wav' },
+    { key: 'opus', name: 'Opus · WebM', extension: 'webm' },
+    { key: 'stream', name: 'Web Audio 스트림', extension: 'wav', stream: true }
+  ];
+  const trials = new Map();
+  let active = null;
+  let receivedCommand = false;
+
+  function stop(message = '정지') {
+    const stopped = active;
+    active = null;
+    if (stopped) {
+      clearTimeout(stopped.timeout);
+      stopped.button.setAttribute('aria-pressed', 'false');
+      if (stopped.graph) {
+        stopped.graph.destination.stream.getTracks().forEach(track => track.stop());
+        stopped.graph.context.close().catch(() => {});
+      }
+    }
+    audio.pause();
+    audio.srcObject = null;
+    audio.removeAttribute('src');
+    audio.load();
+    if (session) {
+      session.metadata = null;
+      session.playbackState = 'none';
+      if (typeof session.setPositionState === 'function') session.setPositionState();
+    }
+    stateText.textContent = message;
+    timeText.textContent = '0초';
+  }
+
+  function showPlaying(run) {
+    if (active !== run || !run.ready || audio.paused) return;
+    stateText.textContent = run.label + ' · 재생 중';
+    run.played = true;
+    if (session && typeof MediaMetadata === 'function') {
+      if (!session.metadata) session.metadata = new MediaMetadata({ title: run.label, artist: '자두 차량 시험' });
+      session.playbackState = 'playing';
+      if (typeof session.setPositionState === 'function' && Number.isFinite(audio.duration) && audio.duration > 0) {
+        session.setPositionState({
+          duration: audio.duration,
+          position: Math.min(audio.currentTime, audio.duration),
+          playbackRate: audio.playbackRate
+        });
+      }
+    }
+  }
+
+  // 같은 PCM 파일을 오디오 요소에 직접 넣거나 Web Audio 스트림으로 보낸다.
+  async function playStream(run, file) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass || !('srcObject' in audio)) throw new DOMException('', 'NotSupportedError');
+    const context = new AudioContextClass();
+    const destination = context.createMediaStreamDestination();
+    run.graph = { context, destination };
+    audio.srcObject = destination.stream;
+    const playback = audio.play();
+    const samples = fetch(file)
+      .then(response => {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.arrayBuffer();
+      })
+      .then(buffer => context.decodeAudioData(buffer))
+      .then(buffer => {
+        if (active !== run) return;
+        const source = context.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true;
+        source.connect(destination);
+        source.start();
+      });
+    await Promise.all([context.resume(), playback, samples]);
+  }
+
+  async function start(trial, fromAddress = false) {
+    if (trial.mode === 'silent' && noSilence.checked) return;
+    stop();
+    const run = { ...trial, label: trial.label + (fromAddress ? ' · 자동' : ''), ready: false, played: false };
+    active = run;
+    run.button.setAttribute('aria-pressed', 'true');
+    stateText.textContent = run.label + ' · 재생 요청';
+    run.timeout = setTimeout(() => stop(run.label + ' · 90초 종료'), 90000);
+    const file = './' + run.mode + '.' + run.format.extension;
+    try {
+      if (run.format.stream) {
+        await playStream(run, file);
+      } else {
+        audio.src = file;
+        await audio.play();
+      }
+      run.ready = true;
+      showPlaying(run);
+    } catch (error) {
+      if (active === run) stop(run.label + ' · 재생 실패 (' + (error.name || 'Error') + ')');
+    }
+  }
+
+  for (const format of formats) {
+    const row = document.createElement('div');
+    const label = document.createElement('span');
+    row.className = 'format';
+    label.textContent = format.name;
+    row.append(label);
+    for (const [mode, name] of [['sound', '소리'], ['silent', '무음']]) {
+      const button = document.createElement('button');
+      const trial = { format, mode, button, label: format.name + ' ' + name };
+      button.type = 'button';
+      button.textContent = name;
+      button.setAttribute('aria-label', trial.label);
+      button.setAttribute('aria-pressed', 'false');
+      button.addEventListener('click', () => start(trial));
+      trials.set(format.key + '-' + mode, trial);
+      row.append(button);
+    }
+    formatsRoot.append(row);
+  }
+
+  function recordCommand(action, label) {
+    if (!receivedCommand) {
+      receivedCommand = true;
+      commandList.textContent = '';
+    }
+    const item = document.createElement('li');
+    const time = new Date().toLocaleTimeString('ko-KR');
+    item.textContent = time + ' · ' + (active ? active.label : '대기') + ' · ' + label + ' (' + action + ')';
+    commandList.prepend(item);
+    if (commandList.children.length > 10) commandList.lastElementChild.remove();
+  }
+
+  const actions = [
+    ['play', '재생', () => audio.play().catch(error => { stateText.textContent = '재개 실패 (' + error.name + ')'; })],
+    ['pause', '일시정지', () => audio.pause()],
+    ['stop', '정지', () => stop()],
+    ['previoustrack', '이전 곡'],
+    ['nexttrack', '다음 곡'],
+    ['seekbackward', '뒤로 이동'],
+    ['seekforward', '앞으로 이동']
+  ];
+  if (session && typeof session.setActionHandler === 'function') {
+    const unsupported = [];
+    for (const [action, label, handler] of actions) {
+      try {
+        session.setActionHandler(action, () => {
+          recordCommand(action, label);
+          if (handler && active) handler();
+        });
+      } catch {
+        unsupported.push(label);
+      }
+    }
+    if (unsupported.length) supportText.textContent = '등록할 수 없는 신호 · ' + unsupported.join(', ');
+  } else {
+    supportText.textContent = '이 브라우저에서는 Media Session 신호를 받을 수 없어요.';
+  }
+
+  audio.addEventListener('playing', () => {
+    if (active) showPlaying(active);
+  });
+  audio.addEventListener('pause', () => {
+    if (!active || !active.played || !audio.paused) return;
+    stateText.textContent = active.label + ' · 일시정지';
+    if (session) session.playbackState = 'paused';
+  });
+  audio.addEventListener('timeupdate', () => {
+    if (!active || !active.played) return;
+    const display = Math.floor(audio.currentTime) + '초';
+    if (timeText.textContent !== display) timeText.textContent = display;
+  });
+  document.getElementById('stop').addEventListener('click', () => stop());
+  window.addEventListener('pagehide', () => stop());
+
+  function applyNoSilence() {
+    for (const trial of trials.values()) {
+      if (trial.mode === 'silent') trial.button.disabled = noSilence.checked;
+    }
+    if (noSilence.checked && active && active.mode === 'silent') stop('무음 정지');
+  }
+
+  try { noSilence.checked = sessionStorage.getItem(noSilenceKey) === '1'; } catch {}
+  applyNoSilence();
+  noSilence.addEventListener('change', () => {
+    applyNoSilence();
+    try { sessionStorage.setItem(noSilenceKey, noSilence.checked ? '1' : '0'); } catch {}
+  });
+
+  const autoFormat = new URLSearchParams(location.search).get('auto');
+  const autoTrial = trials.get(autoFormat + '-silent');
+  if (autoTrial && !autoTrial.format.stream) {
+    if (noSilence.checked) stateText.textContent = '무음 없이 시험';
+    else start(autoTrial, true);
+  }
+</script>
+</body>
+</html>
