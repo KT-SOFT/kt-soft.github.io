@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>자두 차량 연결 검사</title>
+  <style>
+    body{font:1.2rem/1.5 system-ui,sans-serif;margin:2rem;color:#eff8f1;background:#17241d}
+    main{max-width:42rem;margin:auto}h1{font-size:1.55rem}
+    button{font:inherit;padding:.65rem 1rem;margin:.25rem .25rem .25rem 0;color:inherit;background:#2f5140;border:1px solid #92b6a0;border-radius:.45rem}
+    button:focus-visible{outline:3px solid #a7f0bb;outline-offset:2px}ol{padding-left:1.4rem}
+    #result{font-weight:600}
+  </style>
+</head>
+<body>
+<main>
+  <h1>차량 무음·버튼 검사</h1>
+  <p>주차 상태에서 무음과 짧은 시험음을 각각 재생해 차량 미니플레이어에 자두가 뜨는지 확인하세요.</p>
+  <button id="silent" type="button">무음 시작</button>
+  <button id="tone" type="button">작은 시험음</button>
+  <button id="stop" type="button">정지</button>
+  <p id="result" role="status">준비 중</p>
+  <p id="commands">받은 차량 버튼 · 없음</p>
+  <audio id="sample" preload="none" playsinline></audio>
+</main>
+<script>
+const audio = document.getElementById('sample');
+const outcome = document.getElementById('result');
+const commands = document.getElementById('commands');
+const session = navigator.mediaSession;
+const silentFile = '/Jadu-Login-Test-20261122/vehicle-media-20261129/Tesla/assets/vehicle-connection.m4a';
+let mode = '접속 무음';
+let request = 0;
+let timeout;
+let history = [];
+
+function stop() {
+  request++;
+  clearTimeout(timeout);
+  audio.pause();
+  audio.removeAttribute('src');
+  audio.load();
+  if (session) {
+    session.metadata = null;
+    session.playbackState = 'none';
+  }
+  outcome.textContent = mode + ' · 종료';
+}
+
+function begin(label, file, loop) {
+  clearTimeout(timeout);
+  const generation = ++request;
+  mode = label;
+  audio.src = file;
+  audio.loop = loop;
+  outcome.textContent = mode + ' · 재생 요청';
+  audio.play().then(() => {
+    if (generation !== request) return;
+    outcome.textContent = mode + ' · 재생 중';
+    if (session && typeof MediaMetadata === 'function') {
+      session.metadata = new MediaMetadata({ title: '자두 연결 검사', artist: location.host });
+      session.playbackState = 'playing';
+    }
+    timeout = setTimeout(stop, 60000);
+  }).catch(error => {
+    if (generation !== request) return;
+    outcome.textContent = mode + ' · ' + error.name;
+  });
+}
+
+if (session) {
+  const controls = [
+    ['play', '재생', () => {
+      const source = audio.getAttribute('src');
+      if (source) audio.play().catch(error => { outcome.textContent = mode + ' · ' + error.name; });
+    }],
+    ['pause', '일시정지', () => audio.pause()],
+    ['stop', '정지', stop],
+    ['previoustrack', '이전'],
+    ['nexttrack', '다음']
+  ];
+  for (const [action, label, handler] of controls) {
+    try {
+      session.setActionHandler(action, () => {
+        history = [...history.slice(-5), label];
+        commands.textContent = '받은 차량 버튼 · ' + history.join(' → ');
+        handler?.();
+      });
+    } catch {}
+  }
+} else {
+  commands.textContent = '받은 차량 버튼 · 브라우저에서 Media Session을 지원하지 않음';
+}
+
+audio.addEventListener('playing', () => {
+  if (audio.hasAttribute('src')) {
+    outcome.textContent = mode + ' · 재생 중';
+    if (session) session.playbackState = 'playing';
+  }
+});
+audio.addEventListener('pause', () => {
+  if (audio.hasAttribute('src') && !audio.ended) {
+    outcome.textContent = mode + ' · 일시정지';
+    if (session) session.playbackState = 'paused';
+  }
+});
+audio.addEventListener('ended', stop);
+window.addEventListener('pagehide', stop);
+document.getElementById('silent').onclick = () => begin('무음', silentFile, true);
+document.getElementById('tone').onclick = () => begin('작은 시험음', './tone.wav', false);
+document.getElementById('stop').onclick = stop;
+begin('접속 무음', silentFile, true);
+</script>
+</body>
+</html>
