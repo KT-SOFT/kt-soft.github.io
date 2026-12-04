@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>자두 미디어 확인 44</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf8fc;color:#302a39;font:20px/1.5 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:22px}h1{font-size:26px;margin:0 0 14px}section{background:white;border:1px solid #c9bfce;border-radius:10px;padding:18px;margin:14px 0}p{margin:8px 0}strong{font-weight:700}.buttons{display:flex;gap:10px;flex-wrap:wrap}button{font:inherit;padding:14px 22px;background:#eee8f3;border:1px solid #b4a5be;border-radius:8px;color:inherit;min-height:60px}button.primary{background:#685675;color:white}audio{width:100%;margin:14px 0}#commands{color:#574263;font-weight:700}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 monospace;margin:8px 0}small{font-size:16px;color:#766d80}a{color:#674583}
+</style>
+<main><h1>자두 미디어 확인 44</h1>
+<p>주차 상태에서 ‘시험 소리 재생’을 누른 뒤 차량 미디어의 이전·다음·정지 후 재개를 확인해 주세요.</p>
+<section aria-label="미디어 지원 상태">
+<p><strong id="support">웹 제어 API: 확인 중</strong></p>
+<p id="registration">명령 등록: 확인 중</p>
+<p id="commands" role="status">차량 명령 수신: 없음</p>
+<small>버튼 등록과 실제 차량 명령 수신을 따로 표시합니다.</small>
+</section>
+<section aria-label="시험 재생">
+<p id="track" role="status">시험 소리 1 · 30초</p>
+<p id="state" role="status">대기</p>
+<audio id="audio" controls preload="none" playsinline aria-label="시험 음원"></audio>
+<div class="buttons"><button id="previous">이전</button><button id="play" class="primary">시험 소리 재생</button><button id="next">다음</button><button id="finish">시험 끝내기</button></div>
+<small>직접 만든 짧은 시험 소리 두 개입니다. 저장곡·보관함은 변경하지 않습니다.</small>
+</section>
+<section aria-label="상세 기록"><strong>확인 기록</strong><pre id="details"></pre><pre id="events"></pre></section>
+<p><a href="../flow37/?controls=43">기존 자두로 돌아가기</a></p>
+<script src="media44.js?v=20261109-media44"></script></main></html>

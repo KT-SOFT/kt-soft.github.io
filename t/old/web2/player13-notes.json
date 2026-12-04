@@ -1,0 +1,28 @@
+{
+  "trial": "player13.html",
+  "engine": "howler.js 2.2.4",
+  "upstream": "https://github.com/goldfire/howler.js/tree/v2.2.4",
+  "gitBlob": "3901ac4fa38d37aedbf65b836dab7cdeb0bd6f31",
+  "license": "MIT, vendor/howler-LICENSE.txt",
+  "references": [
+    {
+      "url": "https://github.com/DIYgod/APlayer/blob/master/src/js/player.js",
+      "used": "Design reference: ended/error separation. No source copied."
+    },
+    {
+      "url": "https://github.com/bytedance/xgplayer/blob/main/packages/xgplayer-music/src/music.js",
+      "used": "Design reference: ordered next and preloadNext. No source copied."
+    },
+    {
+      "url": "https://github.com/MichaelSinz/SimpleWebAudioPlayer/blob/main/Music.js",
+      "used": "Design reference: next track preparation and position restore. No source copied."
+    }
+  ],
+  "limits": [
+    "No vehicle display/control changes.",
+    "No silence or media-type spoofing.",
+    "No Tesla background automatic-next claim.",
+    "Diagnostics remain on device.",
+    "Trial storage is separate; original library API is GET-only."
+  ]
+}
