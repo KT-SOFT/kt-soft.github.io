@@ -262,7 +262,7 @@ body #settings-dialog .settings-group,body #account-dialog .account-detail{backg
 body #settings-dialog label,body #settings-dialog strong,body #settings-dialog p,body #account-dialog p,body #h-settings label{color:#ecf5ef!important}
 body #settings-dialog button,body #h-settings button,body #account-dialog button{border-color:#91b39c!important}
 body #h-settings .setting-note{color:#d3e4d9!important}
-#diagnostics-open,#github-library-open,#github-library-settings,#sharing-open,#install-help,#brave-guide-open,#brave-open-toolbar,#playlist-import-brave{display:none!important}
+#github-library-open,#github-library-settings,#sharing-open,#install-help,#brave-guide-open,#brave-open-toolbar,#playlist-import-brave{display:none!important}
 body #h-now-cover{cursor:pointer}body #h-now-cover:focus-visible{outline:2px solid #9edbb1;outline-offset:3px}
 body .dock #h-play[aria-label="재생"]{padding-left:13px}
 
