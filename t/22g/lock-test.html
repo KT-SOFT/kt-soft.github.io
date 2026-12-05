@@ -339,17 +339,32 @@ body.web2-style9 .flow37-progress output{flex:0 0 auto;min-width:118px;white-spa
 <section id="lock-trial" aria-label="갤럭시 잠금 시험" style="position:fixed;bottom:calc(5rem + env(safe-area-inset-bottom));right:8px;z-index:99999;max-width:min(90vw,340px);background:white;color:#222;border:1px solid #aaa;border-radius:10px;padding:8px;font:14px/1.45 sans-serif">
   <button type="button" id="lock-arm">곡 재생 후 잠금 시험 시작</button>
   <div id="lock-report" role="status"></div>
-  <button type="button" id="lock-copy" hidden>결과 복사</button>
+  <button type="button" id="lock-copy">진단 기록 복사</button>
+  <textarea id="lock-manual" aria-label="복사할 진단 기록" readonly hidden rows="5"></textarea>
 </section>
 <script>
 (() => {
   const arm = document.getElementById('lock-arm');
   const report = document.getElementById('lock-report');
   const copy = document.getElementById('lock-copy');
+  function entries() {
+    try { return JSON.parse(localStorage.getItem('jadu-phone:diagnostics') || '[]'); }
+    catch { return []; }
+  }
+  let trial;
+  try { trial = JSON.parse(sessionStorage.getItem('galaxy-lock-test')); } catch {}
+  function save() {
+    try { sessionStorage.setItem('galaxy-lock-test', JSON.stringify(trial)); } catch {}
+  }
+  const manual = document.getElementById('lock-manual');
   let armed = false;
   let hiddenAt = null;
   let previousBox = null;
   arm.onclick = () => {
+    const logs = entries();
+    trial = {startedAt: new Date().toISOString(), session: logs[logs.length - 1]?.session};
+    save();
+    manual.hidden = true;
     armed = true;
     hiddenAt = null;
     previousBox = document.getElementById('galaxy-lock-result');
@@ -361,29 +376,50 @@ body.web2-style9 .flow37-progress output{flex:0 0 auto;min-width:118px;white-spa
     if (!armed) return;
     if (document.hidden) {
       hiddenAt = Date.now();
+      trial.hiddenAt = new Date(hiddenAt).toISOString();
+      save();
       return;
     }
     if (hiddenAt === null) return;
     armed = false;
+    trial.visibleAt = new Date().toISOString();
+    save();
     const seconds = Math.round((Date.now() - hiddenAt) / 1000);
     setTimeout(() => {
       const box = document.getElementById('galaxy-lock-result');
       const result = box && box !== previousBox && box.firstElementChild?.textContent;
       report.textContent = '갤럭시 자두 · 화면 숨김 ' + seconds + '초\n' +
         (result || '플레이어의 잠금 응답 기록 없음');
+      trial.summary = report.textContent;
+      save();
       report.style.whiteSpace = 'pre-line';
       copy.hidden = false;
-      copy.textContent = '결과 복사';
+      copy.textContent = '진단 기록 복사';
       arm.hidden = false;
       arm.textContent = '다시 시험';
     }, 0);
   });
   copy.onclick = async () => {
+    const logs = entries();
+    const session = trial?.session || logs[logs.length - 1]?.session;
+    const current = logs.filter(entry => entry.session === session);
+    const first = trial ? current.findIndex(entry => entry.time >= trial.startedAt) : 0;
+    const selected = current.slice(Math.max(0, (first < 0 ? current.length : first) - 30));
+    const payload = JSON.stringify({
+      format: 'jadu-player-diagnostics', version: 1, playerVersion: 13,
+      exportedAt: new Date().toISOString(), browser: navigator.userAgent,
+      trial, entries: selected
+    }, null, 2);
+    if (!selected.length) report.textContent = '저장된 재생 이벤트가 없어 시험 정보만 담았어요.';
     try {
-      await navigator.clipboard.writeText(report.textContent);
+      await navigator.clipboard.writeText(payload);
       copy.textContent = '복사됨';
     } catch {
-      window.prompt('아래 결과를 복사하세요.', report.textContent);
+      manual.value = payload;
+      manual.hidden = false;
+      manual.focus();
+      manual.select();
+      copy.textContent = '선택된 기록을 길게 눌러 복사';
     }
   };
 })();
