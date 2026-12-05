@@ -92,7 +92,7 @@
     });
   }());
   </script>
-  <script defer src="./app.bundle.js?v=1122glock1"></script>
+  <script defer src="./lock-diagnostics.js?v=1"></script>
 
   <style id="web2-style9">
   body.web2-style9{font-size:18px}
@@ -322,7 +322,7 @@ body.web2-style9 .flow37-progress output{flex:0 0 auto;min-width:118px;white-spa
   <dialog id="library-move-dialog" class="confirmation library-move-dialog" aria-labelledby="library-move-title"><form id="library-move-form"><h2 id="library-move-title">다른 보관함으로 이동</h2><p id="library-move-summary"></p><label for="library-move-target">옮길 보관함</label><select id="library-move-target" required><option value="">옮길 보관함 선택</option></select><p id="library-move-note">이미 있는 곡은 중복으로 넣지 않아요.</p><p id="library-move-error" role="status"></p><div><button type="button" data-close>취소</button><button id="library-move-submit" type="submit" class="primary" disabled>이동</button></div></form></dialog>
   <dialog id="confirm-dialog" class="confirmation" aria-labelledby="confirm-title" aria-describedby="confirm-message"><h2 id="confirm-title">확인</h2><p id="confirm-message"></p><div><button id="confirm-cancel" autofocus>취소</button><button id="confirm-action" class="destructive">삭제</button></div></dialog>
   <div id="toast" class="toast" role="status" hidden></div>
-<dialog id="diagnostics-dialog" class="sheet" aria-labelledby="diagnostics-title"><header class="sheet-header"><h2 id="diagnostics-title">재생 진단 · 음악 재생</h2><button id="diagnostics-close" type="button">닫기</button></header><div class="sheet-body"><p id="diagnostics-summary"></p><p>재생·곡 종료·다음 곡 준비·화면 상태를 최근 1,200건까지 이 기기에 기록해요. 기록 파일을 노트북에서도 불러올 수 있어요. 차량이 페이지 실행을 멈춘 동안에는 기록도 멈춰요.</p><div class="diagnostics-tools"><button id="diagnostics-save" type="button">기록 저장</button><button id="diagnostics-load" type="button">기록 불러오기</button><button id="diagnostics-clear" type="button">기록 지우기</button></div><input id="diagnostics-file" type="file" accept=".json,application/json" hidden><pre id="diagnostics-output" aria-label="재생 진단 기록"></pre><p>비밀번호·로그인 토큰·개인 보관함 이름은 기록하지 않아요. 기록은 자동으로 서버에 보내지 않아요.</p></div></dialog>
+<dialog id="diagnostics-dialog" class="sheet" aria-labelledby="diagnostics-title"><header class="sheet-header"><h2 id="diagnostics-title">재생 진단 · 음악 재생</h2><button id="diagnostics-close" type="button">닫기</button></header><div class="sheet-body"><p id="diagnostics-summary"></p><p>재생·곡 종료·다음 곡 준비·화면 상태를 최근 1,200건까지 이 기기에 기록해요. 기록 파일을 노트북에서도 불러올 수 있어요. 차량이 페이지 실행을 멈춘 동안에는 기록도 멈춰요.</p><div class="diagnostics-tools"><button id="diagnostics-save" type="button">기록 저장</button><button id="diagnostics-copy" type="button">기록 복사</button><button id="diagnostics-load" type="button">기록 불러오기</button><button id="diagnostics-clear" type="button">기록 지우기</button></div><input id="diagnostics-file" type="file" accept=".json,application/json" hidden><p id="diagnostics-copy-status" role="status" hidden></p><textarea id="diagnostics-copy-manual" aria-label="복사할 진단 기록" readonly hidden></textarea><pre id="diagnostics-output" aria-label="재생 진단 기록"></pre><p>비밀번호·로그인 토큰·개인 보관함 이름은 기록하지 않아요. 기록은 자동으로 서버에 보내지 않아요.</p></div></dialog>
 <header class="topbar"><button id="h-jadu" aria-label="자두 설정" aria-haspopup="menu" aria-expanded="false" aria-controls="h-jadu-menu" title="자두 설정"><img src="./assets/jadu-paw.svg" alt="자두 발바닥"></button><div class="page-history" aria-label="화면 이동"><button id="h-page-back" type="button" aria-label="이전 화면" disabled>‹</button><button id="h-page-forward" type="button" aria-label="다음 화면" disabled>›</button></div><nav aria-label="주 메뉴"><button data-route="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg>검색</button><button data-route="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v11h-7v-7h-4v7H3z"/></svg>홈</button><button data-route="library"><svg viewBox="0 0 24 24"><path d="M4 3v18M10 3v18m5-17 5 16"/></svg>라이브러리</button><button id="h-youtube-open" type="button" aria-label="유튜브 창" aria-controls="h-video-panel" aria-expanded="false" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 6 3-6 3z" fill="currentColor"/></svg>유튜브</button><button id="h-account-open" class="account-entry" aria-label="계정 · 로그인" title="계정 · 로그인"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></svg></button></nav><span id="h-connection" role="status">자두</span><select id="h-library-select" hidden aria-hidden="true" tabindex="-1"></select></header>
 <div id="h-jadu-menu" role="menu" aria-label="자두 설정 메뉴" hidden><p>자두 설정</p><button id="h-advanced-open" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg><span>재생 설정</span></button><button id="h-recommend-open" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><span>추천 설정</span></button><button id="library-more" type="button" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg><span>보관함 관리</span></button><button id="phone-adblock-guide-open" type="button" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 8 4v6c0 5-8 10-8 10S4 17 4 12V6zM8 12h8"/></svg><span>광고 차단</span></button><button id="help-open" type="button" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4m0 4h.01"/></svg><span>도움말</span></button></div>
 <div id="h-shell"><main id="h-content" tabindex="-1"></main><div id="h-video-divider" role="separator" aria-label="유튜브 창 너비 조절" aria-orientation="vertical" aria-controls="h-video-panel" aria-valuemin="300" aria-valuemax="900" aria-valuenow="440" tabindex="0" title="좌우로 끌어서 크기 조절 · 두 번 누르면 기본 크기" hidden><span aria-hidden="true">⋮</span></div><aside id="h-video-panel" aria-label="유튜브 창" hidden>
@@ -336,93 +336,6 @@ body.web2-style9 .flow37-progress output{flex:0 0 auto;min-width:118px;white-spa
 
 <script src="./phone-ui.js?v=1115s30" defer></script>
 
-<section id="lock-trial" aria-label="갤럭시 잠금 시험" style="position:fixed;bottom:calc(5rem + env(safe-area-inset-bottom));right:8px;z-index:99999;max-width:min(90vw,340px);background:white;color:#222;border:1px solid #aaa;border-radius:10px;padding:8px;font:14px/1.45 sans-serif">
-  <button type="button" id="lock-arm">곡 재생 후 잠금 시험 시작</button>
-  <div id="lock-report" role="status"></div>
-  <button type="button" id="lock-copy">진단 기록 복사</button>
-  <textarea id="lock-manual" aria-label="복사할 진단 기록" readonly hidden rows="5"></textarea>
-</section>
-<script>
-(() => {
-  const arm = document.getElementById('lock-arm');
-  const report = document.getElementById('lock-report');
-  const copy = document.getElementById('lock-copy');
-  function entries() {
-    try { return JSON.parse(localStorage.getItem('jadu-phone:diagnostics') || '[]'); }
-    catch { return []; }
-  }
-  let trial;
-  try { trial = JSON.parse(sessionStorage.getItem('galaxy-lock-test')); } catch {}
-  function save() {
-    try { sessionStorage.setItem('galaxy-lock-test', JSON.stringify(trial)); } catch {}
-  }
-  const manual = document.getElementById('lock-manual');
-  let armed = false;
-  let hiddenAt = null;
-  let previousBox = null;
-  arm.onclick = () => {
-    const logs = entries();
-    trial = {startedAt: new Date().toISOString(), session: logs[logs.length - 1]?.session};
-    save();
-    manual.hidden = true;
-    armed = true;
-    hiddenAt = null;
-    previousBox = document.getElementById('galaxy-lock-result');
-    arm.hidden = true;
-    copy.hidden = true;
-    report.textContent = '옆 버튼으로 15초 잠갔다가 다시 열어주세요.';
-  };
-  document.addEventListener('visibilitychange', () => {
-    if (!armed) return;
-    if (document.hidden) {
-      hiddenAt = Date.now();
-      trial.hiddenAt = new Date(hiddenAt).toISOString();
-      save();
-      return;
-    }
-    if (hiddenAt === null) return;
-    armed = false;
-    trial.visibleAt = new Date().toISOString();
-    save();
-    const seconds = Math.round((Date.now() - hiddenAt) / 1000);
-    setTimeout(() => {
-      const box = document.getElementById('galaxy-lock-result');
-      const result = box && box !== previousBox && box.firstElementChild?.textContent;
-      report.textContent = '갤럭시 자두 · 화면 숨김 ' + seconds + '초\n' +
-        (result || '플레이어의 잠금 응답 기록 없음');
-      trial.summary = report.textContent;
-      save();
-      report.style.whiteSpace = 'pre-line';
-      copy.hidden = false;
-      copy.textContent = '진단 기록 복사';
-      arm.hidden = false;
-      arm.textContent = '다시 시험';
-    }, 0);
-  });
-  copy.onclick = async () => {
-    const logs = entries();
-    const session = trial?.session || logs[logs.length - 1]?.session;
-    const current = logs.filter(entry => entry.session === session);
-    const first = trial ? current.findIndex(entry => entry.time >= trial.startedAt) : 0;
-    const selected = current.slice(Math.max(0, (first < 0 ? current.length : first) - 30));
-    const payload = JSON.stringify({
-      format: 'jadu-player-diagnostics', version: 1, playerVersion: 13,
-      exportedAt: new Date().toISOString(), browser: navigator.userAgent,
-      trial, entries: selected
-    }, null, 2);
-    if (!selected.length) report.textContent = '저장된 재생 이벤트가 없어 시험 정보만 담았어요.';
-    try {
-      await navigator.clipboard.writeText(payload);
-      copy.textContent = '복사됨';
-    } catch {
-      manual.value = payload;
-      manual.hidden = false;
-      manual.focus();
-      manual.select();
-      copy.textContent = '선택된 기록을 길게 눌러 복사';
-    }
-  };
-})();
-</script>
+
 </body>
 </html>
