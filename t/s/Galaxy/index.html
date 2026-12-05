@@ -100,7 +100,7 @@
     });
   }());
   </script>
-  <script defer src="./app.bundle.js?v=1205gdiagcopy1"></script>
+  <script defer src="./app.bundle.js?v=1205glock2"></script>
 
   <style id="web2-style9">
   body.web2-style9{font-size:18px}
@@ -215,8 +215,8 @@ body.web2-style9 .flow37-progress output{flex:0 0 auto;min-width:118px;white-spa
 <style id="music-access-style">body.music-access-locked{overflow:hidden!important}body.music-access-locked>:not(#music-access-screen):not(script):not(style):not(link){visibility:hidden!important;pointer-events:none!important}#music-access-screen{position:fixed;inset:0;z-index:2147483000;overflow:auto;background:#101c15;color:#f5f7f4;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;font:17px/1.5 system-ui,sans-serif}#music-access-screen[hidden],#music-access-screen [hidden]{display:none!important}.music-access-card{width:100%;max-width:400px}.music-access-card h1{font-size:28px;margin:0 0 16px}.music-access-card p{margin:12px 0;overflow-wrap:anywhere}.music-access-card label{display:block;margin:14px 0}.music-access-card input{display:block;box-sizing:border-box;width:100%;margin-top:6px;padding:12px;border:1px solid #607566;border-radius:10px;background:#1c3023;color:white;font:inherit}.music-access-card button{display:block;width:100%;padding:13px;margin-top:14px;border:0;border-radius:24px;background:#68d596;color:#102017;font:600 17px system-ui,sans-serif;cursor:pointer}.music-access-card button:disabled{opacity:.5}.music-access-card #music-access-logout{background:transparent;border:1px solid #607566;color:#d5e1d6}</style>
 <style>.jadu-video-heading{display:flex;align-items:flex-start;gap:4px}.jadu-video-heading .video-tile-title{flex:1;min-width:0}.jadu-video-more{flex:none;min-width:36px;min-height:34px}</style>
 <style>
-/* Keep the restored YouTube player in view and reachable by a Safari tap. */
-body.youtube-audio-only[data-iphone-resume-video]:not(.np-video-active):not(.video-open):not(.music-access-locked) {
+/* Keep the active YouTube player in the viewport when it supplies the music. */
+body.youtube-audio-only:not(.np-video-active):not(.video-open):not(.music-access-locked) {
   & > #h-shell { grid-area: 2 / 1; margin-bottom: 200px; }
   & > #music-video-stage {
     grid-area: 2 / 1; align-self: end; justify-self: center;
