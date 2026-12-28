@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const BUILD = '1228next1', KEY = 'jadu.nexttrack-trial.1228next1', MAX = 1000;
+  const BUILD = '1228next2', KEY = 'jadu.nexttrack-trial.1228next2', MAX = 1000;
   const $ = id => document.getElementById(id);
   const audio = $('native-audio');
   const media = navigator.mediaSession || null;
@@ -25,21 +25,21 @@
   function getPosition() {
     if(!op) return 0;
     try {
-      const n=engine==='howler' && op.howl ? op.howl.seek(op.id) : audio.currentTime;
+      const n=engine==='howler' ? (op.howl&&op.id!=null?op.howl.seek(op.id):0) : (audio.src===track()?.url?audio.currentTime:0);
       return Number.isFinite(n)?n:0;
     } catch(e){return 0;}
   }
   function getDuration() {
     let d=track()?.duration||0;
     try {
-      const n=engine==='howler' && op?.howl ? op.howl.duration() : (engine==='native' && op?audio.duration:0);
+      const n=engine==='howler' && op?.howl ? op.howl.duration() : (engine==='native' && op && audio.src===track()?.url?audio.duration:0);
       if(Number.isFinite(n)&&n>0) d=n;
     } catch(e){}
     return d;
   }
   function playing() {
     if(!op) return false;
-    try{return engine==='howler'?!!op.howl?.playing(op.id):!audio.paused&&!audio.ended&&audio.readyState>=2;}
+    try{return engine==='howler'?!!op.howl?.playing(op.id):audio.src===track()?.url&&!audio.paused&&!audio.ended&&audio.readyState>=2;}
     catch(e){return false;}
   }
   function record(event, extra={}) {
@@ -80,7 +80,7 @@
   function setMetadata() {
     if(!media) return;
     try {
-      media.metadata=new MediaMetadata({title:track().title,artist:'자두 잠금 시험',album:'1228next1'});
+      media.metadata=new MediaMetadata({title:track().title,artist:'자두 잠금 시험',album:'1228next2'});
     }catch(e){record('media.metadata-error',{error:e.name});}
     setPosition();
   }
