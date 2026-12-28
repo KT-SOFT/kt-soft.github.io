@@ -90,18 +90,22 @@
   function setPosition() {
     try{const d=getDuration();if(media?.setPositionState&&d>0)media.setPositionState({duration:d,playbackRate:1,position:Math.max(0,Math.min(d,getPosition()))});}catch(e){}
   }
+  // [잠금 화면 미디어 버튼 등록] Media Session API에 시스템 버튼 동작을 연결한다.
   function connect(initial=false) {
     if(!media) {if(initial)record('media.unavailable');return;}
     const actions={
       play:()=>resume('media.play'),
       pause:()=>pause('media.pause'),
       stop:()=>pause('media.stop'),
-      previoustrack:()=>change(-1,'media.previoustrack'),
-      nexttrack:()=>change(1,'media.nexttrack'),
+      // [이전 곡 |◀ / 다음 곡 ▶|] 탐색(초 단위 이동)이 아닌 곡 단위 이동 명령.
+      previoustrack:()=>change(-1,'media.previoustrack'), // 이전 곡 버튼
+      nexttrack:()=>change(1,'media.nexttrack'), // 다음 곡 버튼
       seekto:d=>seek(d.seekTime,'media.seekto')
     };
     for(const [action,fn] of Object.entries(actions)) {
       try{
+        // 이 등록으로 iOS 시스템 미디어 컨트롤에 해당 동작을 제공한다.
+        // 잠금 화면 아이콘의 실제 표시 모양은 iOS에서 결정한다.
         media.setActionHandler(action,d=>{
           // Record the actual system callback before the track or playback state changes.
           record('media.command',{action,origin:'system',seekTime:d?.seekTime??null});
@@ -222,6 +226,7 @@
       }
     }catch(e){fail(current,'audio.playerror',e);}
   }
+  // [곡 넘기기 실행] 이전/다음 요청 기록 후 해당 곡을 처음부터 재생한다.
   function change(delta,origin) {
     record(delta>0?'queue.next-request':'queue.previous-request',{origin,target:trackList[index+delta]?.id||null});
     start(index+delta,origin);
